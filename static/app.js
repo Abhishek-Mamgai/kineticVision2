@@ -10,7 +10,7 @@ import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@m
 // Smart URL detection for securing WebSockets (WSS) and enabling Cross-Origin (GitHub -> HuggingFace)
 const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
 const IS_GITHUB_PAGES = window.location.hostname.includes('github.io');
-const HF_BACKEND_HOST = 'mamgai1-abhishek.hf.space';
+const HF_BACKEND_HOST = 'mamgai1-abhishek.hf.space'; 
 
 const wsHost = IS_GITHUB_PAGES ? HF_BACKEND_HOST : window.location.host;
 
