@@ -1,0 +1,10 @@
+# Ignore huge AI model files to fix GitHub upload limits
+asl_model/
+*.pt
+*.safetensors
+*.pth
+*.bin
+
+# Ignore python caches
+__pycache__/
+*.pyc

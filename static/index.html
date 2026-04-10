@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#F8FAFC">
+  <title>Kinetic Vision — Sign Language Translation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-theme="ASL" class="startup-phase-0">
+  
+  <!-- Startup Overlay (Fade to White) -->
+  <div id="startup-overlay"></div>
+
+  <div id="app-wrapper">
+    
+    <!-- ═══ Header (Pops in at 0.4s) ═══ -->
+    <header id="main-header" class="startup-element">
+      <div class="logo-area">
+        <!-- SVG Hand Logo -->
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <path d="M21 11V18C21 20.7614 18.7614 23 16 23H9.95758C8.36195 23 6.85292 22.28 5.83617 21.037L2 16.3475L3.38575 14.9965C3.7634 14.6283 4.31608 14.4754 4.8398 14.5947L7 15.0864V6.5C7 5.67157 7.67157 5 8.5 5C9.32843 5 10 5.67157 10 6.5V11.5H11V3.5C11 2.67157 11.6716 2 12.5 2C13.3284 2 14 2.67157 14 3.5V11.5H15V4.5C15 3.67157 15.6716 3 16.5 3C17.3284 3 18 3.67157 18 4.5V11.5H19V7.5C19 6.67157 19.6716 6 20.5 6C21.3284 6 22 6.67157 22 7.5V11H21Z"/>
+          </svg>
+        </div>
+        <div class="logo-text">Kinetic Vision</div>
+      </div>
+      
+      <!-- Segmented Control Switcher -->
+      <div class="language-switcher">
+        <div class="slider-track">
+          <div class="slider-thumb" id="lang-thumb"></div>
+          <button class="switcher-btn" id="btn-isl" onclick="switchLanguage('ISL')">ISL</button>
+          <button class="switcher-btn active" id="btn-asl" onclick="switchLanguage('ASL')">ASL</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ Main Split Viewport (Slides out at 0.8s) ═══ -->
+    <main id="main-content">
+      
+      <!-- LEFT: Video Viewport -->
+      <section id="video-panel" class="panel startup-element">
+        
+        <!-- Rec Indicator -->
+        <div class="rec-indicator" id="rec-indicator">
+          <div class="rec-dot"></div>
+          <span>REC</span>
+        </div>
+
+        <div class="video-container" id="video-wrapper">
+          <video id="webcam" autoplay playsinline></video>
+          <canvas class="output_canvas" id="output_canvas"></canvas>
+          
+          <div id="camera-overlay" class="glass-splash">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="cam-icon">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
+            </svg>
+            <h3>Camera access required</h3>
+            <button id="enable-camera-btn" onclick="startCamera()">Enable Camera</button>
+          </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <div class="status-pill status-ok" id="system-status">
+            <div class="status-dot"></div>
+            <span>System Ready</span>
+          </div>
+          <div class="status-latency" id="latency-badge">-- ms</div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Data Panel -->
+      <section id="data-panel" class="panel startup-element">
+        
+        <!-- Top Card: Speedometer Confidence -->
+        <div class="data-card gauge-card startup-element fade-up">
+          <div class="card-header">Model Confidence</div>
+          <div class="gauge-wrapper">
+             <svg class="semi-circle-gauge" viewBox="0 0 200 110">
+                <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke-width="16" stroke-linecap="round" />
+                <path class="gauge-progress" id="gauge-progress" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke-width="16" stroke-linecap="round" />
+             </svg>
+             <div class="gauge-readout">
+                <span id="confidence-val">0</span><span class="pct">%</span>
+             </div>
+          </div>
+        </div>
+
+        <!-- Middle Card: Top 3 Predictions -->
+        <div class="data-card predictions-card startup-element fade-up" style="--stagger: 1">
+          <div class="card-header">Top Candidates</div>
+          <div class="predictions-list" id="predictions-list">
+             <!-- Javascript mapped rows here -->
+             <div class="pred-row empty"><span class="pred-label">-</span><div class="pred-bar-bg"><div class="pred-bar-fill" style="width: 0%"></div></div><span class="pred-score">0%</span></div>
+             <div class="pred-row empty"><span class="pred-label">-</span><div class="pred-bar-bg"><div class="pred-bar-fill" style="width: 0%"></div></div><span class="pred-score">0%</span></div>
+             <div class="pred-row empty"><span class="pred-label">-</span><div class="pred-bar-bg"><div class="pred-bar-fill" style="width: 0%"></div></div><span class="pred-score">0%</span></div>
+          </div>
+        </div>
+
+        <!-- Bottom Card: Console / Translation Editor -->
+        <div class="data-card console-card startup-element fade-up" style="--stagger: 2">
+          <div class="card-header flex-between">
+            <span>Translation Editor</span>
+            <button class="icon-btn" onclick="clearGloss()" title="Clear Output">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+          <div class="console-wrapper">
+             <div class="console-output" id="translation-output">
+                <span class="console-placeholder">Awaiting input...</span><span class="cursor">_</span>
+             </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Application Script -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

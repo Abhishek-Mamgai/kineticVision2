@@ -1,0 +1,10 @@
+torch
+torchvision
+transformers
+fastapi
+uvicorn[standard]
+websockets
+pillow
+python-multipart
+tensorflow
+numpy
